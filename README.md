@@ -1,0 +1,74 @@
+# VetBridge
+
+A web app that helps service members get organized before they separate. You can
+keep your separation deadlines on a calendar and look up VA facilities near you.
+
+I built this because I am separating from the Air Force in October 2026 and the
+checklist you get handed is a paper packet.
+
+## Features
+
+- Register, confirm your email, log in and out (JWT)
+- Add, edit and delete events on your separation calendar
+- Events coming up in the next week are highlighted
+- Search VA facilities by ZIP code and type
+- You can only see your own events
+
+## Tech stack
+
+Django, Django REST Framework, Simple JWT, PostgreSQL, React, Vite, Axios,
+Docker Compose, Gunicorn, Nginx.
+
+## Setup
+
+Needs Python 3.12+, Node 22+ and PostgreSQL.
+
+```bash
+createuser -s vetbridge && createdb -O vetbridge vetbridge
+
+cd backend
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+venv/bin/python manage.py migrate
+venv/bin/python manage.py runserver          # API on :8000
+
+cd ../frontend
+npm install
+npm run dev                                  # site on :5173
+```
+
+Emails are printed to the backend terminal instead of being sent, so after you
+register, copy the confirmation link out of that terminal.
+
+Facility search shows two sample facilities unless you put a VA API key in
+`frontend/.env` as `VITE_VA_API_KEY` (request one at https://developer.va.gov).
+
+## API
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/auth/register/ |
+| POST | /api/auth/confirm/ |
+| POST | /api/auth/login/ |
+| POST | /api/auth/refresh/ |
+| POST | /api/auth/logout/ |
+| GET, POST | /api/events/ |
+| PATCH, DELETE | /api/events/{id}/ |
+
+The VA facility search runs in the browser, it does not go through Django.
+
+## Tests
+
+```bash
+cd backend && venv/bin/python manage.py test
+```
+
+## Docker
+
+`docker compose up --build`, then open http://localhost.
+
+## Things I would like to add
+
+- Tests for the React side
+- Reminder emails before a deadline
+- Move the VA API call to the backend so the key is not in the frontend
