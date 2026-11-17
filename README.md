@@ -1,10 +1,14 @@
-# VetBridge
+# VetBridge (earlier version)
 
-A web app that helps service members get organized before they separate. You can
-keep your separation deadlines on a calendar and look up VA facilities near you.
+> This is an earlier build, kept for history. The version I actually finished is
+> [ronnie-programmer/vetbridge](https://github.com/ronnie-programmer/vetbridge) — despite
+> the `-v2` in this repo's name, that one is the later and more complete project.
 
-I built this because I am separating from the Air Force in October 2026 and the
-checklist you get handed is a paper packet.
+A web app that helps service members get organized before they separate. You can keep
+your separation deadlines on a calendar and look up VA facilities by ZIP code.
+
+I built it because the separation checklist you get handed is a paper packet. It is a
+learning project, not production software, and it is not connected to any VA system.
 
 ## Features
 
