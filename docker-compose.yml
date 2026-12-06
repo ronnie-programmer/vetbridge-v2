@@ -17,6 +17,10 @@ services:
     depends_on:
       - db
     environment:
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY before docker compose up}
+      - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      - DJANGO_CORS_ORIGINS=${DJANGO_CORS_ORIGINS:-http://localhost}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost}
       - DB_NAME=vetbridge
       - DB_USER=vetbridge
       - DB_PASSWORD=vetbridge

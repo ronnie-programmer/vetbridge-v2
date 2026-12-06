@@ -7,8 +7,12 @@ For more information on this file, see
 https://docs.djangoproject.com/en/6.1/topics/settings/
 """
 
+import os
 from datetime import timedelta
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,14 +21,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# TODO: move this to an environment variable before deploying
-SECRET_KEY = 'django-insecure-v3tbr1dg3-8k2m$x9q!w7z@r4t6y1u3i5o0p8a2s4d6f8g0h2j4k6l'
+def env_list(name, default):
+    return [v.strip() for v in os.environ.get(name, default).split(',') if v.strip()]
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+# Debug is off unless DJANGO_DEBUG=true is set.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'false').lower() == 'true'
+
+# The secret key comes from the environment and is never committed.
+# In local debug runs a throwaway key is generated if none is set.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = get_random_secret_key()
+    else:
+        raise ImproperlyConfigured('Set DJANGO_SECRET_KEY (or DJANGO_DEBUG=true for local development).')
+
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
 
 # Application definition
@@ -74,11 +87,11 @@ WSGI_APPLICATION = 'vetbridge.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'vetbridge',
-        'USER': 'vetbridge',
-        'PASSWORD': 'vetbridge',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': os.environ.get('DB_NAME', 'vetbridge'),
+        'USER': os.environ.get('DB_USER', 'vetbridge'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'vetbridge'),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
 
@@ -123,11 +136,12 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'noreply@vetbridge.local'
 
 # where the React app is running, used to build the confirmation link
-FRONTEND_URL = 'http://localhost:5173'
+FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173')
 
 
-# Let the React dev server talk to us. TODO: lock this down before deploying.
-CORS_ALLOW_ALL_ORIGINS = True
+# Any origin in debug; otherwise only the listed frontend origins.
+CORS_ALLOW_ALL_ORIGINS = DEBUG
+CORS_ALLOWED_ORIGINS = env_list('DJANGO_CORS_ORIGINS', 'http://localhost:5173')
 
 
 REST_FRAMEWORK = {
