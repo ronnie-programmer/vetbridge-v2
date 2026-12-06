@@ -33,6 +33,7 @@ createuser -s vetbridge && createdb -O vetbridge vetbridge
 cd backend
 python3 -m venv venv
 venv/bin/pip install -r requirements.txt
+export DJANGO_DEBUG=true                     # local dev; see backend/.env.example
 venv/bin/python manage.py migrate
 venv/bin/python manage.py runserver          # API on :8000
 
@@ -69,7 +70,14 @@ cd backend && venv/bin/python manage.py test
 
 ## Docker
 
-`docker compose up --build`, then open http://localhost.
+Set a secret key first, then start it:
+
+```bash
+export DJANGO_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')"
+docker compose up --build
+```
+
+Then open http://localhost.
 
 ## Things I would like to add
 
